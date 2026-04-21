@@ -1,0 +1,6 @@
+{
+  "name": "Blood Donor Hub",
+  "description": "A full-stack platform to connect blood donors with those in need. Register as a donor or find help in your location.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common helpers
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    
+    // 1. & 2. Donor Rules (Public Read, Controlled Write)
+    match /donors/{donorId} {
+      // In this app, anyone can browse donors to find help
+      allow list: if true; 
+      allow get: if true;
+
+      // Only registered users (or anyone if you want it open) can create
+      // For simplicity in this demo, let's allow public registration if they provide correct data
+      allow create: if isValidDonor(request.resource.data);
+      
+      // Updates and deletes are not allowed in this simple version without ownerId
+      allow update, delete: if false;
+    }
+
+    function isValidDonor(data) {
+      return data.keys().hasAll(['name', 'age', 'bloodGroup', 'location', 'phone', 'createdAt'])
+        && data.keys().size() == 6
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.age is number && data.age >= 18 && data.age <= 120
+        && data.bloodGroup in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+        && data.location is string && data.location.size() > 0 && data.location.size() <= 200
+        && data.phone is string && data.phone.size() > 0 && data.phone.size() <= 20
+        && data.createdAt is timestamp;
+    }
+  }
+}

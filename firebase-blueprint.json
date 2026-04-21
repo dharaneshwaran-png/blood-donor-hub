@@ -1,0 +1,24 @@
+{
+  "entities": {
+    "Donor": {
+      "title": "Donor",
+      "description": "Details of a blood donor",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the donor" },
+        "age": { "type": "number", "description": "Age of the donor" },
+        "bloodGroup": { "type": "string", "description": "Blood group (e.g. A+, O-)" },
+        "location": { "type": "string", "description": "Location or city" },
+        "phone": { "type": "string", "description": "Contact number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Registration date" }
+      },
+      "required": ["name", "age", "bloodGroup", "location", "phone"]
+    }
+  },
+  "firestore": {
+    "/donors/{donorId}": {
+      "schema": "Donor",
+      "description": "Collection of all registered blood donors"
+    }
+  }
+}
